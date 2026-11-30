@@ -1,0 +1,55 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts.generate_site_data import ROOT, build, build_data, dated_rows, publications, read_pdf, split_sections
+
+
+class CVBuildTests(unittest.TestCase):
+    def test_current_pdf_sections_and_publication_labels(self):
+        data = build_data(ROOT / 'assets/current-cv.pdf')
+        lines, updated, _ = read_pdf(ROOT / 'assets/current-cv.pdf')
+        self.assertEqual(updated, data['profile']['updated'])
+        import re
+        source_labels = [re.match(r'^\[[A-Za-z]+\d+\]', line)[0] for line in lines if re.match(r'^\[[A-Za-z]+\d+\]', line)]
+        output_labels = [label for g in data['sections']['publications'] for label in g['labels']]
+        self.assertEqual(source_labels, output_labels)
+        self.assertTrue(data['sections']['honors'][0]['date'])
+        self.assertTrue(data['profile']['contact'][2]['url'].startswith('https://orcid.org/'))
+
+    def test_missing_heading_fails(self):
+        with self.assertRaisesRegex(ValueError, 'Missing/changed headings'):
+            split_sections(['Name', 'Education', '2022 Ph.D.'])
+
+    def test_missing_publication_fails(self):
+        with self.assertRaisesRegex(ValueError, 'publication labels'):
+            publications(['[J3] First', '[J1] Third'], 'J')
+
+    def test_split_date_and_continuation(self):
+        result = dated_rows(['Jun, 2024– Researcher', 'Dec, 2024 Department', 'continued institution'])
+        self.assertEqual(result, [{'date': 'Jun 2024–Dec 2024', 'lines': ['Researcher', 'Department', 'continued institution']}])
+        with self.assertRaises(ValueError):
+            dated_rows(['Jun, 2024– Researcher', 'unexpected end'])
+
+    def test_output_consistency_and_failure_preserves_previous_build(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            build(output)
+            old_html = (output / 'index.html').read_text()
+            data = json.loads((output / 'assets/site-data.generated.json').read_text())
+            js = (output / 'assets/site-data.js').read_text()
+            self.assertEqual(json.loads(js.removeprefix('window.SITE_DATA = ').strip().removesuffix(';')), data)
+            self.assertNotIn('current_cv.pdf', old_html)
+            self.assertEqual(old_html.count('assets/current-cv.pdf?v='), 2)
+            self.assertIn('Updated on ' + data['profile']['updated'], old_html)
+            self.assertEqual((output / 'styles.css').read_bytes(), (ROOT / 'styles.css').read_bytes())
+            with patch('scripts.generate_site_data.build_data', side_effect=ValueError('bad PDF')):
+                with self.assertRaises(ValueError):
+                    build(output)
+            self.assertEqual(old_html, (output / 'index.html').read_text())
+
+
+if __name__ == '__main__':
+    unittest.main()

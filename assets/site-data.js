@@ -1,10 +1,12 @@
 window.SITE_DATA = {
   "profile": {
     "name": "Trent W. Dawson, Ph.D.",
+    "title": "Assistant Professor of Cyber Education and Director of the Governors Cyber Academy",
     "affiliation": "Dakota State University, Madison, SD",
     "location": "",
-    "summary": "My interdisciplinary research explores educational pathways into computing and the preparation of educators across formal and informal learning environments. I design and investigate innovative educational programs and learning experiences that support all learners. This work includes research on computer science, artificial intelligence, and cybersecurity education to enhance computing self-efficacy, broaden participation in computing, and strengthen pathways into postsecondary education and the teaching profession.",
-    "focus": "Computer science, artificial intelligence, and cybersecurity education; computing pathways and educator preparation.",
+    "summary": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
+    "focus": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
+    "updated": "11/30/2026",
     "contact": [
       {
         "label": "Affiliation",
@@ -16,8 +18,8 @@ window.SITE_DATA = {
       },
       {
         "label": "ORCID",
-        "url": "https://orcid.org/0000-0003-1845-8696",
-        "value": ""
+        "value": "",
+        "url": "https://orcid.org/0000-0003-1845-8696"
       }
     ],
     "stats": [
@@ -37,32 +39,30 @@ window.SITE_DATA = {
         "value": "23",
         "label": "service entries"
       }
-    ],
-    "title": "Assistant Professor of Cyber Education and Director, Governors Cyber Academy",
-    "updated": "11/08/2026"
+    ]
   },
   "sections": {
     "education": [
       {
         "degree": "Ph.D.",
+        "field": "Curriculum Studies (Computer Science Education)",
         "institution": "Louisiana State University",
         "year": "2022",
-        "field": "Curriculum Studies (Computer Science Education)",
-        "text": "Ph.D. in Curriculum Studies (Computer Science Education), Louisiana State University (2022)"
+        "text": "Ph.D. in Curriculum Studies (Computer Science Education) Louisiana State University, Baton Rouge, LA"
       },
       {
         "degree": "M.Ed.",
+        "field": "Instructional Design and Technology",
         "institution": "Virginia Tech",
         "year": "2017",
-        "field": "Instructional Design and Technology",
-        "text": "M.Ed. in Instructional Design and Technology, Virginia Tech (2017)"
+        "text": "M.Ed. in Instructional Design and Technology Virginia Tech, Blacksburg, VA"
       },
       {
         "degree": "B.B.A.",
+        "field": "Marketing",
         "institution": "University of Oklahoma",
         "year": "2002",
-        "field": "Marketing",
-        "text": "B.B.A. in Marketing, University of Oklahoma (2002)"
+        "text": "B.B.A. in Marketing University of Oklahoma, Norman, OK"
       }
     ],
     "appointments": [
@@ -102,6 +102,20 @@ window.SITE_DATA = {
         "date": "Jun 2024–Dec 2024"
       }
     ],
+    "professionalExperience": [
+      {
+        "title": "Educational Program Manager, Department of Educational Programs, University of North Texas Health Science Center, Fort Worth, TX",
+        "date": "Sep 2023–May 2024"
+      },
+      {
+        "title": "Assessment Coordinator, Office of Assessment and Institutional Effectiveness, University of California, Merced, Merced, CA",
+        "date": "May 2023–Sep 2023"
+      },
+      {
+        "title": "Graduate Assistant, College of Education, Louisiana State University, Baton Rouge, LA",
+        "date": "2019–2021"
+      }
+    ],
     "publications": [
       {
         "subheading": "Refereed Journal Articles",
@@ -119,7 +133,7 @@ window.SITE_DATA = {
       {
         "subheading": "Journal Manuscripts Under Revision",
         "entries": [
-          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (revise and resubmit). A pilot study of community college students’ perceptions of computer science. Discover Education."
+          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (revise and resubmit). A pilot study of community college students’ perceptions of computer science. Education Sciences."
         ],
         "labels": [
           "[R1]"
@@ -128,12 +142,12 @@ window.SITE_DATA = {
       {
         "subheading": "Journal Articles (in Preparation)",
         "entries": [
-          "Schuh, M., Dawson, T. W., Nash, J., Young, R., & De Jong, D. (in preparation). From apprentices to classroom teacher: Examining recent graduates’ perceptions of preparedness and program effectiveness. [IRB-approved].",
-          "Dawson, T. W., Berhans, A., & Cronin, K. (in preparation). Examining the relationship between high school summer cyber camp participation in and first-year matriculation at Dakota State University [IRB-approved].",
-          "Schneider, K., Schamber, B., Anderson, K., & Dawson, T. W. (in preparation). Examining teacher perceptions of summer professional development quality through five years of qualitative data. [IRB-approved].",
-          "Dawson, T. W., Smith, K., & Welu, C. (in preparation). Exploring teachers’ perceptions of cybersecurity and artificial intelligence following participation in cyber camp professional development [IRB-approved].",
-          "Schuh, M., Nash, J., Dawson, T. W., Young, R., & De Jong, D. (in preparation). Exploring school principals’ perspectives on graduates of a registered teacher apprenticeship program. [IRB-approved].",
-          "Salguero, M., Dawson, T. W. (in preparation). Systematic literature review examining institutional supports in shaping English learners’ transition into first-year college."
+          "Dawson, T. W., Berhans, A., & Cronin, K. (in preparation). Examining the relationship between high school summer cyber camp participation in and first-year matriculation at Dakota State University [manuscript writing phase].",
+          "Schneider, K., Schamber, B., Anderson, K., & Dawson, T. W. (in preparation). Examining teacher perceptions of summer professional development quality through five years of qualitative data. [manuscript writing phase].",
+          "Schuh, M., Dawson, T. W., Nash, J., Young, R., & De Jong, D. (in preparation). From apprentices to classroom teacher: Examining recent graduates’ perceptions of preparedness and program effectiveness. [data analysis phase].",
+          "Dawson, T. W., Smith, K., & Welu, C. (in preparation). Exploring teachers’ perceptions of cybersecurity and artificial intelligence following participation in cyber camp professional development [data collection phase].",
+          "Schuh, M., Nash, J., Dawson, T. W., Young, R., & De Jong, D. (in preparation). Exploring school principals’ perspectives on graduates of a registered teacher apprenticeship program. [data collection phase].",
+          "Salguero, M., Dawson, T. W. (in preparation). Systematic literature review examining institutional supports in shaping English learners’ transition into first-year college. [data collection phase]"
         ],
         "labels": [
           "[Pr6]",
@@ -147,8 +161,8 @@ window.SITE_DATA = {
       {
         "subheading": "Refereed Conference Proceedings",
         "entries": [
-          "Smith, K., Welu, C., & Dawson, T. W. (accepted). From exposure to readiness: Teacher perspectives following a virtual summer cyber camp. In Proceedings of the 58th Technical Symposium on Computer Science Education (SIGCSE), Sacramento, CA.",
-          "Dawson, T. W., Morningstar, L., Bockman, R., & Sharma, R. (accepted). A factor analysis of community college students’ attitudes about computer science and AI in introductory programming. In Proceedings of the 57th Technical Symposium on Computer Science Education (SIGCSE), Sacramento, CA.",
+          "Smith, K., Welu, C., & Dawson, T. W. (accepted; Feb 2027). From exposure to readiness: Teacher perspectives following a virtual summer cyber camp. In Proceedings of the 58th Technical Symposium on Computer Science Education (SIGCSE), Sacramento, CA. https://doi.org/10.1145/3857223.3862997",
+          "Dawson, T. W., Morningstar, L., Bockman, R., & Sharma, R. (accepted; Feb 2027). A factor analysis of community college students’ attitudes about computer science and AI in introductory programming. In Proceedings of the 58th Technical Symposium on Computer Science Education (SIGCSE), Sacramento, CA. https://doi.org/10.1145/3857223.3863014",
           "Dawson, T. W. (2026). Exploring self-doubt in community college computer science: Evidence from exploratory factor analysis. In Proceedings of the 57th Technical Symposium on Computer Science Education (SIGCSE), pp. 1283–1284. St. Louis, MO. https://doi.org/10.1145/3770761.3777171",
           "Dawson, T. W., Sahin, B., Hack, M., & Fasching-Varner, K. J. (2026). Investigating pre-service teachers’ perceived program support and its relationship to teaching self-efficacy across traditional and apprenticeship pathways. In Proceedings of the Annual Meeting of the American Educational Research Association (AERA), Los Angeles, CA.",
           "Dawson, T. W. (2026). Adapting computing attitudes surveys for community college students: Emerging constructs from factor analysis. In Proceedings of the Annual Meeting of the American Educational Research Association (AERA), Los Angeles, CA.",
@@ -170,7 +184,7 @@ window.SITE_DATA = {
         ]
       },
       {
-        "subheading": "Refereed Presentations and Posters Sessions at Conferences",
+        "subheading": "Refereed Conference Presentations and Poster Sessions",
         "entries": [
           "Dawson, T. W. (2026). How to build your own computer science or cyber lesson. Workshop presentation at the 2026 Annual DSU Cyber Camp for Teachers Conference, Dakota State University, Madison, SD.",
           "Dawson, T. W., Fluth, M., & Norberg, M. (2026). Ready-to-implement cyber lessons for every grade level. Presented at the South Dakota Society for Technology Annual Conference, Madison, SD.",
@@ -282,7 +296,7 @@ window.SITE_DATA = {
           {
             "title": "Math + SEL + E",
             "institution": "The University of Texas at Arlington",
-            "date": "Jun–Dec 2024",
+            "date": "Jun 2024–Dec 2024",
             "details": [
               "Principal Investigator: Candace Joswick",
               "U.S. Department of Education, SEED Grant",
@@ -292,7 +306,7 @@ window.SITE_DATA = {
           {
             "title": "Unpacking Computational Thinking",
             "institution": "The Citadel and The University of Texas at Arlington",
-            "date": "Jun–Dec 2024",
+            "date": "Jun 2024–Dec 2024",
             "details": [
               "Principal Investigators: Jennifer Albert and Candace Joswick",
               "National Science Foundation, DRK–12",
@@ -350,7 +364,7 @@ window.SITE_DATA = {
           "CSC 804: Computer and Cyber Science Research Methodology (Doctoral; scheduled) | Dakota State University | Spring 2027",
           "EDUC 5394: Understanding and Designing Classroom Research (Graduate) | The University of Texas at Arlington | Fall 2024",
           "AMED 5600: Scholarly Activity for Academic Health Professionals (Graduate) | University of North Texas Health Science Center | Spring 2024",
-          "English and math (High School Equivalency) | South Louisiana Community College & Baton Rouge Community College | 2018–2019"
+          "English and Mathematics (High School Equivalency) | South Louisiana Community College and Baton Rouge Community College | 2018–2019"
         ]
       },
       {
@@ -359,14 +373,14 @@ window.SITE_DATA = {
           "CSC 2700: Computer Science Teaching Methods (Undergraduate) | Louisiana State University | 2019–2022",
           "EDCI 7141: Studies in the Teaching of Mathematics in Secondary Schools (Graduate) | Louisiana State University | 2019–2022",
           "EDCI 2500: Knowing and Learning in Mathematics Education (Undergraduate) | Louisiana State University | 2019–2022",
-          "EDCI 7821 Problems with Curriculum and Instruction (Graduate) | Louisiana State University | 2019–2022"
+          "EDCI 7821: Problems with Curriculum and Instruction (Graduate) | Louisiana State University | 2019–2022"
         ]
       },
       {
         "subheading": "Professional Development",
         "entries": [
-          "Quarterly Pre-Service Teacher PD | University of Nevada, Las Vegas | 2025–present",
-          "Monthly In-Service Teacher PD | The University of Texas at Arlington | Fall 2024"
+          "Quarterly Pre-Service Teacher Professional Development | University of Nevada, Las Vegas | 2025–Present",
+          "Monthly In-Service Teacher Professional Development | The University of Texas at Arlington | Fall 2024"
         ]
       }
     ],
@@ -396,20 +410,20 @@ window.SITE_DATA = {
         "subheading": "Service to Organizations",
         "entries": [
           {
-            "date": "2024–2025",
-            "text": "Committee Member, NSF BRICCS-TX, San Jacinto College"
+            "text": "Committee Member, NSF BRICCS-TX, San Jacinto College",
+            "date": "2024–2025"
           },
           {
-            "date": "2023",
-            "text": "Committee Member, DBER, University of California, Merced"
+            "text": "Committee Member, DBER, University of California, Merced",
+            "date": "2023"
           },
           {
-            "date": "2020–2022",
-            "text": "Executive Officer, Curriculum Theory Project, Louisiana State University"
+            "text": "Executive Officer, Curriculum Theory Project, Louisiana State University",
+            "date": "2020–2022"
           },
           {
-            "date": "2016–2017",
-            "text": "Treasurer, Instructional Design and Technology Association, Virginia Tech"
+            "text": "Treasurer, Instructional Design and Technology Association, Virginia Tech",
+            "date": "2016–2017"
           }
         ]
       },
@@ -417,52 +431,52 @@ window.SITE_DATA = {
         "subheading": "Service to Journals and Conferences",
         "entries": [
           {
-            "date": "2026",
-            "text": "Manuscript Reviewer, Teaching and Teacher Education"
+            "text": "Manuscript Reviewer, Teaching and Teacher Education",
+            "date": "2026"
           },
           {
-            "date": "2026",
-            "text": "Session Chair, Accessible Computing, ACM SIGCSE Technical Symposium"
+            "text": "Session Chair, Accessible Computing, ACM SIGCSE Technical Symposium",
+            "date": "2026"
           },
           {
-            "date": "2025",
-            "text": "Manuscript Reviewer, Community College Review"
+            "text": "Manuscript Reviewer, Community College Review",
+            "date": "2025"
           },
           {
-            "date": "2025, 2026",
-            "text": "Proposal Reviewer, American Educational Research Association (AERA), Division K, Section 6"
+            "text": "Proposal Reviewer, American Educational Research Association (AERA), Division K, Section 6",
+            "date": "2025, 2026"
           },
           {
-            "date": "2025, 2026",
-            "text": "Proposal Reviewer, ACM SIGCSE Technical Symposium"
+            "text": "Proposal Reviewer, ACM SIGCSE Technical Symposium",
+            "date": "2025, 2026"
           },
           {
-            "date": "2026",
-            "text": "Proposal Reviewer, Society for Information Technology and Teacher Education"
+            "text": "Proposal Reviewer, Society for Information Technology and Teacher Education",
+            "date": "2026"
           },
           {
-            "date": "2024–2026",
-            "text": "Proposal Reviewer, Southeastern Educational Research Association"
+            "text": "Proposal Reviewer, Southeastern Educational Research Association",
+            "date": "2024–2026"
           },
           {
-            "date": "2020–2022",
-            "text": "Proposal Reviewer, Curriculum Theory Project Conference"
+            "text": "Proposal Reviewer, Curriculum Theory Project Conference",
+            "date": "2020–2022"
           },
           {
-            "date": "2022",
-            "text": "Invited Speaker, LSU Graduate Student Association Lunch and Learn"
+            "text": "Invited Speaker, LSU Graduate Student Association Lunch and Learn",
+            "date": "2022"
           },
           {
-            "date": "2021, 2022",
-            "text": "Session Chair, Louisiana Educational Research Association Conference"
+            "text": "Session Chair, Louisiana Educational Research Association Conference",
+            "date": "2021, 2022"
           },
           {
-            "date": "2020, 2022",
-            "text": "Session Chair, American Association for the Advancement of Curriculum Studies"
+            "text": "Session Chair, American Association for the Advancement of Curriculum Studies",
+            "date": "2020, 2022"
           },
           {
-            "date": "2021, 2022",
-            "text": "Moderator, American Association for the Advancement of Curriculum Studies"
+            "text": "Moderator, American Association for the Advancement of Curriculum Studies",
+            "date": "2021, 2022"
           }
         ]
       },
@@ -470,16 +484,16 @@ window.SITE_DATA = {
         "subheading": "Service to Community",
         "entries": [
           {
-            "date": "2024–2025",
-            "text": "Co-Chair, Fundraising Committee, Dallas Roundup"
+            "text": "Co-Chair, Fundraising Committee, Dallas Roundup",
+            "date": "2024–2025"
           },
           {
-            "date": "2023–2024",
-            "text": "Chair, Volunteer Committee, Dallas Roundup"
+            "text": "Chair, Volunteer Committee, Dallas Roundup",
+            "date": "2023–2024"
           },
           {
-            "date": "2023–2024",
-            "text": "Chair, Volunteer Committee, Black Men in White Coats Youth Summit"
+            "text": "Chair, Volunteer Committee, Black Men in White Coats Youth Summit",
+            "date": "2023–2024"
           }
         ]
       }
@@ -506,26 +520,6 @@ window.SITE_DATA = {
       "Association for Computing Machinery",
       "International Computing Research Association",
       "Computer Science for ALL"
-    ],
-    "professionalExperience": [
-      {
-        "title": "Educational Program Manager",
-        "institution": "University of North Texas Health Science Center",
-        "unit": "Department of Educational Programs",
-        "date": "Sep 2023–May 2024"
-      },
-      {
-        "title": "Assessment Coordinator",
-        "institution": "University of California, Merced",
-        "unit": "Office of Assessment and Institutional Effectiveness",
-        "date": "May 2023–Sep 2023"
-      },
-      {
-        "title": "Graduate Assistant",
-        "institution": "Louisiana State University",
-        "unit": "College of Education",
-        "date": "2019–2021"
-      }
     ]
   }
 };

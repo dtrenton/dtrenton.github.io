@@ -1,491 +1,249 @@
 #!/usr/bin/env python3
-"""Generate static website data from the academic CV.
-
-This parser intentionally prioritizes complete visible content over refined
-formatting. It captures every non-empty paragraph under the requested major CV
-headings until the next major heading.
-"""
-
+"""Build the existing CV website from the text-based LaTeX PDF; fail closed."""
 from __future__ import annotations
 
+import argparse
+import hashlib
 import json
 import re
+import shutil
+from datetime import datetime
 from pathlib import Path
 
-from docx import Document
-
+import pdfplumber
 
 ROOT = Path(__file__).resolve().parents[1]
-CV_PATH = ROOT / "assets" / "current-cv.docx"
-JSON_PATH = ROOT / "assets" / "site-data.generated.json"
-JS_PATH = ROOT / "assets" / "site-data.js"
-
-SECTION_ALIASES = {
-    "EDUCATION": "education",
-    "ACADEMIC APPOINTMENTS": "appointments",
-    "PUBLICATIONS": "publications",
-    "GRANT EXPERIENCE": "grants",
-    "GRANTS": "grants",
-    "TEACHING EXPERIENCE": "teaching",
-    "TEACHING": "teaching",
-    "SERVICE": "service",
-    "AWARDS": "honors",
-    "HONORS": "honors",
-    "SOFTWARE SKILLS": "skills",
-    "TECHNICAL SKILLS": "skills",
-    "SKILLS": "skills",
-    "ACADEMIC AFFILIATIONS": "affiliations",
-}
-
-KNOWN_MAJOR_HEADINGS = {
-    *SECTION_ALIASES.keys(),
-    "PROFESSIONAL EXPERIENCE",
-}
-
-GRANT_ROLES = {
-    "As Co-PI",
-    "As a Postdoc",
-    "As a Grant Writer",
-    "As a Graduate Assistant",
-    "Independent Research",
-}
-
-TEACHING_GROUPS = {
-    "Instructor of Record",
-    "Teaching Assistant",
-    "Professional Development",
-    "Professional Development Workshops",
-}
-
-PUBLICATION_GROUPS = {
-    "Peer-Reviewed Journal Articles",
-    "Peer-Reviewed Conference Proceedings",
-    "Peer-Reviewed Journal Articles in Revision/Review.",
-    "Peer-Reviewed Journal Articles (under revision).",
-    "Peer-Reviewed Journal Articles (Revise & Resubmit).",
-    "Peer-Reviewed Journal Articles in Preparation",
-    "Peer-Reviewed Journal Articles (in preparation)",
-    "Journal Articles (in preparation)",
-    "Peer-Reviewed Conference Presentations",
-}
-
-SERVICE_GROUPS = {
-    "Supervision of Graduate Assistants",
-    "Service to Organizations",
-    "Service to Journals and Conferences",
-    "Service to Community",
-}
-
-DATE_AT_END = re.compile(
-    r"(?P<date>(?:Jan|Feb|Mar|Apr|May|Jun|June|Jul|July|Aug|Sep|Sept|Oct|Nov|Dec|Fall|Spring|Summer)?\.?\s*"
-    r"\d{4}(?:[–-](?:present|\d{4}|(?:Jan|Feb|Mar|Apr|May|Jun|June|Jul|July|Aug|Sep|Sept|Oct|Nov|Dec)\.?\s*\d{4}))?"
-    r"|(?:\d{4},\s*)+\d{4})$",
-    re.IGNORECASE,
-)
-DEGREE_LINE = re.compile(r"^(?P<degree>Ph\.D\.|M\.Ed\.|B\.B\.A\.),\s*(?P<institution>.+?)\s*\((?P<year>\d{4})\)$")
+PUBLICATIONS = [
+    'Refereed Journal Articles', 'Journal Manuscripts Under Revision',
+    'Journal Articles (in Preparation)', 'Refereed Conference Proceedings',
+    'Refereed Conference Presentations and Poster Sessions',
+]
+HEADINGS = [
+    'Education', 'Research Interests', 'Academic Appointments', 'Professional Experience',
+    *PUBLICATIONS, 'Research and Grant Experience',
+    'Courses Taught and Other Teaching Experience', 'Supervision of Graduate Assistants',
+    'Fellowships', 'Professional and Community Service', 'Technical Skills', 'Academic Affiliations',
+]
+ALIASES = {'Refereed Presentations and Posters Sessions at Conferences': PUBLICATIONS[-1]}
+GRANT_GROUPS = [
+    'Co-Principal Investigator', 'Principal Investigator — Grant Development',
+    'Independent Research — Principal Investigator', 'Postdoctoral Research Experience',
+    'Grant Development', 'Graduate Research Experience',
+]
+DATE = re.compile(r'^(Submitted|(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|Spring|Summer|Fall),?\s+)?\d{4}(?:,\s*\d{4})*(?:[–-](?:(?:Present|\d{4}))?)?)(.*)$')
+END_DATE = re.compile(r'^(Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec),?\s+\d{4})(.*)$')
+LABEL = re.compile(r'^\[([A-Za-z]+)(\d+)\]\s*(.+)$')
 
 
-def clean(text: str) -> str:
-    return re.sub(r"\s+", " ", text.replace("\u00a0", " ")).strip()
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
 
 
-def document_paragraphs() -> list[str]:
-    document = Document(CV_PATH)
-    return [clean(paragraph.text) for paragraph in document.paragraphs if clean(paragraph.text)]
+def joined(lines):
+    return re.sub(r'\s+', ' ', ' '.join(lines)).strip()
 
 
-def normalized_heading(text: str) -> str:
-    return clean(text).upper().rstrip(":")
+def read_pdf(path):
+    lines, dates, links = [], set(), []
+    with pdfplumber.open(path) as pdf:
+        require(bool(pdf.pages), 'PDF has no pages')
+        for page in pdf.pages:
+            text = page.extract_text(x_tolerance=1) or ''
+            require(len(text) > 100, 'Unreadable/scanned PDF page; export text from LaTeX')
+            for line in text.splitlines():
+                if line.startswith('CURRICULUM VITAE'):
+                    match = re.search(r'Updated on (\d{2}/\d{2}/\d{4})', line)
+                    require(match, 'Missing Updated on date in PDF header')
+                    dates.add(match[1])
+                    continue
+                if line.strip():
+                    lines.append(ALIASES.get(line.strip(), line.strip()))
+            links.extend(link.get('uri', '') for link in page.hyperlinks)
+    require(len(dates) == 1, 'PDF page dates must agree')
+    date = dates.pop()
+    datetime.strptime(date, '%m/%d/%Y')
+    return lines, date, links
 
 
-def looks_like_major_heading(text: str) -> bool:
-    cleaned = clean(text).rstrip(":")
-    normalized = normalized_heading(text)
-    if normalized in KNOWN_MAJOR_HEADINGS:
-        return True
-    has_letter = bool(re.search(r"[A-Za-z]", cleaned))
-    is_all_caps = cleaned == cleaned.upper()
-    return has_letter and is_all_caps and len(cleaned.split()) <= 5
-
-
-def split_sections(lines: list[str]) -> tuple[list[str], dict[str, list[str]]]:
-    header: list[str] = []
-    sections: dict[str, list[str]] = {value: [] for value in SECTION_ALIASES.values()}
-    current: str | None = None
-    seen_first_section = False
-
+def split_sections(lines):
+    sections, header, current = {}, [], None
     for line in lines:
-        normalized = normalized_heading(line)
-        if normalized in SECTION_ALIASES:
-            current = SECTION_ALIASES[normalized]
-            seen_first_section = True
-            continue
-        if not seen_first_section:
+        if line in HEADINGS:
+            require(line not in sections, f'Duplicate heading: {line}')
+            current = sections[line] = []
+        elif current is None:
             header.append(line)
-            continue
-        if looks_like_major_heading(line):
-            current = None
-            seen_first_section = True
-            continue
-        if current:
-            sections[current].append(line)
-
+        else:
+            current.append(line)
+    require(set(sections) == set(HEADINGS), f'Missing/changed headings: {set(HEADINGS) - set(sections)}')
+    require(all(sections.values()), 'Empty CV section')
     return header, sections
 
 
-def split_trailing_date(line: str) -> tuple[str, str]:
-    paren_match = re.search(r"\((?P<date>(?:Fall|Spring|Summer)?\s*\d{4}(?:[–-](?:present|\d{4}))?)\)$", line)
-    if paren_match:
-        return line[: paren_match.start()].strip(" ,"), paren_match.group("date").strip()
-
-    match = DATE_AT_END.search(line)
-    if not match:
-        return line, ""
-    return line[: match.start()].strip(" ,"), match.group("date").strip()
-
-
-def compact_metadata(parts: list[str]) -> str:
-    return " | ".join(part for part in parts if part)
-
-
-def split_labeled_details(text: str) -> tuple[str, list[str]]:
-    labels = ("PI:", "PIs:", "Award:", "Awards:", "Status:", "Proposed Budget:", "Notes:")
-    positions = sorted((text.find(label), label) for label in labels if text.find(label) != -1)
-    if not positions:
-        return text.rstrip("."), []
-
-    title = text[: positions[0][0]].strip().rstrip(".")
-    details: list[str] = []
-    for index, (position, label) in enumerate(positions):
-        next_position = positions[index + 1][0] if index + 1 < len(positions) else len(text)
-        details.append(text[position:next_position].strip())
-    return title, details
-
-
-def grouped_grants(lines: list[str]) -> list[dict[str, object]]:
-    groups: list[dict[str, object]] = []
-    role = ""
-    base_role = ""
-    institution = ""
-    current: dict[str, object] | None = None
-
-    def group_for(subheading: str) -> dict[str, object]:
-        title = subheading or "Grant Experience"
-        for group in groups:
-            if group["subheading"] == title:
-                return group
-        group = {"subheading": title, "entries": []}
-        groups.append(group)
-        return group
-
-    def finish() -> None:
-        nonlocal current, role
-        if current:
-            group_for(current.get("role", "")).setdefault("entries", []).append({
-                "title": current.get("title", ""),
-                "institution": current.get("institution", ""),
-                "date": current.get("date", ""),
-                "details": current.get("details", []),
-            })
-            if role == "Independent Research":
-                role = base_role
-            current = None
-
-    for raw_line in lines:
-        line = str(raw_line)
-        if line in GRANT_ROLES:
-            finish()
-            role = line
-            if line.startswith("As "):
-                base_role = line
-                institution = ""
+def dated_rows(lines):
+    rows = []
+    for line in lines:
+        if rows and rows[-1]['date'].endswith(('–', '-')):
+            match = END_DATE.match(line)
+            require(match, f'Missing end of date range: {line}')
+            rows[-1]['date'] += match[1]
+            if match[2].strip():
+                rows[-1]['lines'].append(match[2].strip())
             continue
+        match = DATE.match(line)
+        if match:
+            rows.append({'date': match[1], 'lines': [match[2].strip()] if match[2].strip() else []})
+        else:
+            require(rows, f'Expected date before: {line}')
+            rows[-1]['lines'].append(line)
+    for row in rows:
+        row['date'] = row['date'].replace(', ', ' ') if not re.match(r'^\d{4},', row['date']) else row['date']
+        require(row['lines'] and not row['date'].endswith(('–', '-')), 'Incomplete dated entry')
+    return rows
 
-        before_project, marker, after_project = line.partition("Project:")
-        if marker:
-            finish()
-            if before_project.strip():
-                institution = before_project.strip()
-            title, date = split_trailing_date(after_project.strip())
-            title, details = split_labeled_details(title)
-            current = {
-                "title": title.rstrip(".") or "Project",
-                "institution": institution,
-                "role": role,
-                "date": date,
-                "details": details,
-            }
-            continue
 
-        if current:
-            is_labeled_detail = bool(re.match(r"^(PI|PIs|Award|Awards|Status|Proposed Budget|Notes?):", line))
-            if current.get("date") and not is_labeled_detail:
-                finish()
-                institution = line
-                continue
+def groups(lines, is_heading):
+    result = []
+    for line in lines:
+        if is_heading(line):
+            result.append((line, []))
+        else:
+            require(result, f'Unrecognized group heading: {line}')
+            result[-1][1].append(line)
+    require(all(body for _, body in result), 'Empty group')
+    return result
 
-            title_part, date = split_trailing_date(line)
-            if date and title_part == "":
-                current["date"] = date
-            elif date and not re.match(r"^(PI|PIs|Award|Awards|Status|Proposed Budget|Notes?):", title_part):
-                current["details"].append(title_part)
-                current["date"] = date
+
+def publications(lines, prefix):
+    entries, labels = [], []
+    for line in lines:
+        match = LABEL.match(line)
+        if match:
+            require(match[1] == prefix, f'Unexpected publication label: {line}')
+            labels.append(f'[{match[1]}{match[2]}]')
+            entries.append(match[3])
+        else:
+            require(entries, f'Unlabeled publication: {line}')
+            entries[-1] += ' ' + line
+    require(labels == [f'[{prefix}{n}]' for n in range(len(labels), 0, -1)], 'Missing/duplicate publication labels')
+    return {'entries': entries, 'labels': labels}
+
+
+def build_data(pdf_path):
+    lines, updated, links = read_pdf(pdf_path)
+    header, s = split_sections(lines)
+    require(len(header) >= 5, 'Incomplete profile')
+    emails = re.findall(r'[\w.+-]+@[\w.-]+\.[A-Za-z]+', joined(header))
+    orcid = next((url for url in links if re.fullmatch(r'https://orcid.org/\d{4}-\d{4}-\d{4}-[\dX]{4}', url)), None)
+    require(emails and orcid, 'Missing email or ORCID hyperlink in PDF')
+    address = header[3].split(', ')
+    require(len(address) >= 3, 'Unrecognized affiliation address')
+    affiliation = ', '.join([address[0], address[-2], re.sub(r' \d{5}(?:-\d{4})?$', '', address[-1])])
+    sections = {}
+    education = []
+    for row in dated_rows(s['Education']):
+        match = re.match(r'(Ph\.D\.|M\.Ed\.|B\.B\.A\.?) in (.+)', row['lines'][0])
+        require(match and len(row['lines']) >= 2, 'Unrecognized degree entry')
+        institution = joined(row['lines'][1:]).split(',')[0]
+        education.append(dict(degree=match[1], field=match[2], institution=institution, year=row['date'], text=joined(row['lines'])))
+    sections['education'] = education
+    appointments = []
+    for row in dated_rows(s['Academic Appointments']):
+        text = joined(row['lines'])
+        parts = re.split(r', (?=College of|Department of)', text, maxsplit=1)
+        require(len(parts) == 2, 'Unrecognized appointment department')
+        titles = re.split(r' and (?=Director|Adjunct)', parts[0])
+        unit_and_school = re.split(r', (?=(?:The )?University of|Dakota State University)', parts[1], maxsplit=1)
+        require(len(unit_and_school) == 2, 'Unrecognized appointment institution')
+        # Remove the city/state suffix, retaining a university's own city name.
+        school = unit_and_school[1].rsplit(', ', 2)[0]
+        appointments.append(dict(status='Current Appointments' if 'Present' in row['date'] else 'Prior Appointment', titles=titles, details=[school, unit_and_school[0]], date=row['date']))
+    sections['appointments'] = appointments
+    sections['professionalExperience'] = [dict(title=joined(r['lines']), date=r['date']) for r in dated_rows(s['Professional Experience'])]
+    sections['publications'] = [dict(subheading=h, **publications(s[h], prefix)) for h, prefix in zip(PUBLICATIONS, ['J', 'R', 'Pr', 'C', 'P'])]
+    grants = []
+    for heading, body in groups(s['Research and Grant Experience'], lambda l: l in GRANT_GROUPS):
+        entries = []
+        for row in dated_rows(body):
+            content = row['lines']
+            start = next((i for i, line in enumerate(content) if re.match(r'^(Dakota State University|University of|The University of|Louisiana State University|The Citadel)', line)), None)
+            require(start is not None and start > 0, 'Missing grant institution')
+            end = start + 1
+            while end < len(content) and not re.match(r'^(Principal Investigator|National Science|U.S. Department|Awarded funding|Proposed funding|Role:|Status:|UNLV)', content[end]):
+                end += 1
+            details = []
+            for line in content[end:]:
+                if re.match(r'^(Principal Investigator|National Science|U.S. Department|Awarded funding|Proposed funding|Role:|Status:|UNLV)', line):
+                    details.append(line)
+                else:
+                    require(details, 'Unexpected grant continuation')
+                    details[-1] += ' ' + line
+            entries.append(dict(title=joined(content[:start]), institution=joined(content[start:end]), date=row['date'], details=details))
+        grants.append(dict(subheading=heading, entries=entries))
+    sections['grants'] = grants
+    teaching = {'Instructor of Record': [], 'Teaching Assistant': [], 'Professional Development': []}
+    for heading, body in groups(s['Courses Taught and Other Teaching Experience'], lambda l: l.startswith('At ') or l == 'Professional Development Workshops'):
+        for row in dated_rows(body):
+            if heading == 'Professional Development Workshops':
+                title, institution = joined(row['lines']).split(', ', 1)
+                teaching['Professional Development'].append(' | '.join([title, institution, row['date']]))
+            elif row['lines'][0] == 'Teaching Assistant':
+                for course in row['lines'][1:]:
+                    require(re.match(r'^[A-Z]+ \d+:', course), 'Unrecognized/wrapped TA course; update parser')
+                    teaching['Teaching Assistant'].append(' | '.join([course, heading[3:], row['date']]))
             else:
-                _, labeled_details = split_labeled_details(line)
-                current["details"].extend(labeled_details or [line])
-            continue
-
-        institution = line
-
-    finish()
-    return [group for group in groups if group["entries"]]
-
-
-def grouped_publications(lines: list[str]) -> list[dict[str, object]]:
-    groups: list[dict[str, object]] = []
-    current: dict[str, object] | None = None
-
-    for line in lines:
-        if line in PUBLICATION_GROUPS:
-            subheading = line.rstrip(".").replace("(under revision)", "Under Revision").replace(
-                "(Revise & Resubmit)", "Under Revision"
-            ).replace("(in preparation)", "In Preparation")
-            current = {"subheading": subheading, "entries": []}
-            groups.append(current)
-            continue
-
-        if current is None:
-            current = {"subheading": "Publications", "entries": []}
-            groups.append(current)
-        citation = re.sub(r"^\[\d+\]\s*", "", line).strip()
-        if citation:
-            current["entries"].append(citation)
-
-    return [group for group in groups if group["entries"]]
+                institution = joined(row['lines'][1:]) if heading == 'At Louisiana Community Colleges' else heading[3:]
+                title = row['lines'][0] if heading == 'At Louisiana Community Colleges' else joined(row['lines'])
+                teaching['Instructor of Record'].append(' | '.join([title, institution, row['date']]))
+    sections['teaching'] = [dict(subheading=h, entries=e) for h, e in teaching.items() if e]
+    service = [('Supervision of Graduate Assistants', s['Supervision of Graduate Assistants'])]
+    service += groups(s['Professional and Community Service'], lambda l: l.startswith('Service to '))
+    sections['service'] = [dict(subheading=h, entries=[dict(text=joined(r['lines']), date=r['date']) for r in dated_rows(body)]) for h, body in service]
+    sections['honors'] = [dict(title=joined(r['lines']), date=r['date']) for r in dated_rows(s['Fellowships'])]
+    skills = []
+    for line in s['Technical Skills']:
+        if re.search(r'\((?:advanced|intermediate|expert)\)', line):
+            skills.append(line)
+        else:
+            require(skills, 'Unrecognized technical skill')
+            skills[-1] += ' ' + line
+    sections['skills'] = skills
+    sections['affiliations'] = s['Academic Affiliations']
+    require(all(sections.values()), 'Missing extracted section')
+    return {'profile': dict(name=header[0], title=header[1], affiliation=affiliation, location='', summary=joined(s['Research Interests']), focus=joined(s['Research Interests']), updated=updated, contact=[dict(label='Affiliation', value=affiliation), dict(label='Email', value=' | '.join(emails)), dict(label='ORCID', value='', url=orcid)], stats=[dict(value=str(sum(len(g['entries']) for g in sections[k])), label=label) for k, label in [('publications','publication entries'),('grants','grant entries'),('teaching','teaching entries'),('service','service entries')]]), 'sections': sections}
 
 
-def grouped_education(lines: list[str]) -> list[dict[str, str]]:
-    entries: list[dict[str, str]] = []
-    index = 0
-    while index < len(lines):
-        line = lines[index]
-        match = DEGREE_LINE.match(line)
-        if not match:
-            index += 1
-            continue
-        field = ""
-        if index + 1 < len(lines):
-            next_line = lines[index + 1]
-            if not DEGREE_LINE.match(next_line) and not re.match(r"^(Dissertation|Advisor):", next_line, re.IGNORECASE):
-                field = next_line
-                index += 1
-        text = f"{match.group('degree')}, {match.group('institution')} ({match.group('year')})"
-        if field:
-            text = f"{text}, {field}"
-        entries.append({
-            "degree": match.group("degree"),
-            "institution": match.group("institution"),
-            "year": match.group("year"),
-            "field": field,
-            "text": text,
-        })
-        index += 1
-    return entries
+def digest(content):
+    return hashlib.sha256(content).hexdigest()[:12]
 
 
-def grouped_appointments(lines: list[str]) -> list[dict[str, object]]:
-    entries: list[dict[str, object]] = []
-    pending_roles: list[str] = []
-    pending_date = ""
-    details: list[str] = []
-
-    def finish() -> None:
-        nonlocal pending_roles, pending_date, details
-        if not pending_roles and not details:
-            return
-        is_current = "present" in pending_date.lower()
-        status = "Current Appointments" if is_current and len(pending_roles) > 1 else "Current Appointment"
-        if not is_current:
-            status = "Prior Appointment"
-        entries.append({
-            "status": status,
-            "titles": pending_roles,
-            "details": details,
-            "date": pending_date,
-        })
-        pending_roles = []
-        pending_date = ""
-        details = []
-
-    for line in lines:
-        title, date = split_trailing_date(line)
-        if date:
-            if details:
-                finish()
-            pending_roles.append(title)
-            pending_date = date
-            continue
-
-        details.append(line)
-
-    finish()
-    return entries
+def build(output):
+    pdf_path = ROOT / 'assets/current-cv.pdf'
+    data = build_data(pdf_path)
+    # No previous website data is used as a fallback: all CV data comes from PDF.
+    encoded = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
+    js = 'window.SITE_DATA = ' + encoded.rstrip() + ';\n'
+    html = (ROOT / 'index.html').read_text()
+    html, n = re.subn(r'assets/current[_-]cv\.pdf(?:\?v=[^"\s]+)?', 'assets/current-cv.pdf?v=' + digest(pdf_path.read_bytes()), html)
+    require(n == 2, 'Expected two CV download links')
+    html = re.sub(r'assets/site-data\.js(?:\?v=[^"\s]+)?', 'assets/site-data.js?v=' + digest(js.encode()), html)
+    html = re.sub(r'app\.js\?v=[^"\s]+', 'app.js?v=' + digest((ROOT / 'app.js').read_bytes()), html)
+    html = re.sub(r'(data-profile-updated>)[^<]*', lambda m: m[1] + 'Updated on ' + data['profile']['updated'], html)
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'assets').mkdir(exist_ok=True)
+    for rel in ['styles.css', 'app.js', 'assets/headshot.jpg', 'assets/current-cv.pdf']:
+        target = output / rel
+        if target.resolve() != (ROOT / rel).resolve():
+            shutil.copy2(ROOT / rel, target)
+    (output / 'assets/site-data.generated.json').write_text(encoded)
+    (output / 'assets/site-data.js').write_text(js)
+    (output / 'index.html').write_text(html)
+    print(f"Built {output}: updated {data['profile']['updated']}; " + ', '.join(f"{item['value']} {item['label']}" for item in data['profile']['stats']))
 
 
-def grouped_teaching(lines: list[str]) -> list[dict[str, object]]:
-    groups: list[dict[str, object]] = []
-    group: dict[str, object] | None = None
-    index = 0
-
-    def start_group(label: str) -> dict[str, object]:
-        subheading = "Professional Development" if label == "Professional Development Workshops" else label
-        new_group = {"subheading": subheading, "entries": []}
-        groups.append(new_group)
-        return new_group
-
-    def combined_entry(title: str, institution: str, date: str) -> str:
-        return compact_metadata([title, institution, date])
-
-    def split_activity_line(line: str) -> tuple[str, str, str]:
-        title_and_institution, date = split_trailing_date(line)
-        if "," not in title_and_institution:
-            return title_and_institution, "", date
-        title, institution = title_and_institution.split(",", 1)
-        return title.strip(), institution.strip(), date
-
-    while index < len(lines):
-        line = lines[index]
-        if line in TEACHING_GROUPS:
-            group = start_group(line)
-            index += 1
-            continue
-
-        if group and group["subheading"] == "Instructor of Record":
-            if "," in line:
-                title, institution, date = split_activity_line(line)
-                group["entries"].append(combined_entry(title, institution, date))
-                index += 1
-                continue
-            institution = lines[index + 1] if index + 1 < len(lines) else ""
-            institution, date = split_trailing_date(institution)
-            group["entries"].append(combined_entry(line, institution, date))
-            index += 2
-            continue
-
-        if group and group["subheading"] == "Teaching Assistant":
-            institution, date = split_trailing_date(line)
-            index += 1
-            while index < len(lines) and lines[index] not in TEACHING_GROUPS:
-                group["entries"].append(combined_entry(lines[index], institution, date))
-                index += 1
-            continue
-
-        if group is None:
-            group = start_group("Instructor of Record")
-        title, institution, date = split_activity_line(line)
-        group["entries"].append(combined_entry(title, institution, date))
-        index += 1
-
-    return [group for group in groups if group["entries"]]
-
-
-def grouped_service(lines: list[str]) -> list[dict[str, object]]:
-    groups: list[dict[str, object]] = []
-    current: dict[str, object] | None = None
-
-    for line in lines:
-        if line in SERVICE_GROUPS:
-            current = {"subheading": line, "entries": []}
-            groups.append(current)
-            continue
-
-        text, date = split_trailing_date(line)
-        entry = {"text": text, "date": date}
-
-        if current is None:
-            current = {"subheading": "Service", "entries": []}
-            groups.append(current)
-        current["entries"].append(entry)
-
-    return groups
-
-
-def grouped_honors(lines: list[str]) -> list[dict[str, object]]:
-    entries: list[dict[str, object]] = []
-    label = ""
-    current: dict[str, object] | None = None
-
-    for line in lines:
-        if not label:
-            label = line
-            continue
-
-        if current is None:
-            current = {"title": line, "label": label, "details": []}
-            entries.append(current)
-            continue
-
-        current["details"].append(line)
-
-    return entries
-
-
-def section_count(section: list[object]) -> int:
-    return len(section)
-
-
-def profile_from(header: list[str], sections: dict[str, list[str]]) -> dict[str, object]:
-    email_line = next((line for line in header if "@" in line), "")
-    email_line = re.sub(r"\s*\|\s*", " | ", email_line)
-    orcid_line = next((line for line in header if line.upper().startswith("ORCID")), "")
-    orcid = orcid_line.split(":", 1)[-1].strip() if orcid_line else ""
-    current_role = "Assistant Professor and Director of the Governors Cyber Academy at Dakota State University."
-    return {
-        "name": header[0] if header else "Trent W. Dawson, Ph.D.",
-        "affiliation": header[1] if len(header) > 1 else "",
-        "location": "",
-        "summary": current_role,
-        "focus": current_role,
-        "contact": [
-            {"label": "Affiliation", "value": header[1] if len(header) > 1 else ""},
-            {"label": "Email", "value": email_line},
-            {"label": "ORCID", "value": orcid},
-        ],
-        "stats": [
-            {"value": str(sum(len(group["entries"]) for group in sections["publications"])), "label": "publication entries"},
-            {"value": str(sum(len(group["entries"]) for group in sections["grants"])), "label": "grant entries"},
-            {"value": str(sum(len(group["entries"]) for group in sections["teaching"])), "label": "teaching entries"},
-            {"value": str(sum(len(group["entries"]) for group in sections["service"])), "label": "service entries"},
-        ],
-    }
-
-
-def build_data() -> dict[str, object]:
-    header, sections = split_sections(document_paragraphs())
-    rendered_sections: dict[str, object] = {
-        **sections,
-        "education": grouped_education(sections["education"]),
-        "appointments": grouped_appointments(sections["appointments"]),
-        "publications": grouped_publications(sections["publications"]),
-        "grants": grouped_grants(sections["grants"]),
-        "teaching": grouped_teaching(sections["teaching"]),
-        "service": grouped_service(sections["service"]),
-        "honors": grouped_honors(sections["honors"]),
-    }
-    return {
-        "profile": profile_from(header, rendered_sections),
-        "sections": rendered_sections,
-    }
-
-
-def main() -> None:
-    data = build_data()
-    JSON_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    JS_PATH.write_text(
-        "window.SITE_DATA = " + json.dumps(data, indent=2, ensure_ascii=False) + ";\n",
-        encoding="utf-8",
-    )
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, default=ROOT / '_site')
+    args = parser.parse_args()
+    build(args.output.resolve())

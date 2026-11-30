@@ -1,1 +1,60 @@
-# dtrenton.github.io
+# Academic CV website
+
+The authoritative CV source is `assets/current-cv.pdf`, exported with selectable text
+from LaTeX. Do not use `current_cv.pdf` (underscore). The obsolete Word document is
+not used. The website retains its existing design and section layout.
+
+## One-time GitHub Pages setup
+
+After committing and pushing this workflow, open the repository on GitHub:
+**Settings → Pages → Build and deployment → Source → GitHub Actions**.
+This replaces the automatic branch-based Pages deployment with `.github/workflows/deploy.yml`.
+If the initial deployment fails because the source has not been switched, select
+**Actions → Build CV and deploy Pages → Run workflow** after changing the setting.
+
+## Routine updates in GitHub Desktop
+
+1. Export your LaTeX CV to `assets/current-cv.pdf`, including its `Updated on MM/DD/YYYY` header.
+2. In GitHub Desktop, commit the PDF replacement and click **Push origin**.
+3. Check **Actions → Build CV and deploy Pages** on GitHub for a successful deployment.
+
+The workflow extracts the PDF, validates it, generates JavaScript and JSON, versions
+both PDF links and the data script by content hash, and publishes them together.
+No local Python command, generated-file commit, or manual cache edit is needed.
+A failed build prevents deployment and leaves the last successful site online.
+
+## Local preview / development
+
+```sh
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python scripts/generate_site_data.py
+python -m http.server 8000 --directory _site
+```
+
+Visit http://localhost:8000. `_site/` is the deployment output and is ignored by Git.
+The generated JSON and JavaScript there are derived from the same data object.
+Root `index.html` is the layout template; root `assets/site-data.js` is a local
+snapshot only. Neither is used as a fallback for CV data. To refresh that local
+snapshot explicitly, run `python scripts/generate_site_data.py --output .`.
+The action always rebuilds from the PDF, so snapshots cannot override newer PDF content.
+
+## PDF format contract
+
+This parser supports the current LaTeX CV's headings, labeled publications
+(`[J3]`, `[Pr6]`, etc.), date-first entries, and selectable text. It reads the ORCID
+hyperlink from the PDF and requires consistent update dates across pages. It
+rejects missing/empty required sections, missing publication labels, invalid dates,
+and malformed date ranges. Tests check preservation of all publication labels.
+
+If you change the LaTeX section structure, add an unfamiliar entry format, or
+export a scanned/image-only PDF, the parser may need adjustment. Review the action
+error and generated content when changing the template. These validations cannot
+guarantee perfect interpretation of arbitrary PDFs. A future structured-data export
+from LaTeX would remove this dependency on PDF layout.
+
+Research Interests and Professional Experience are extracted into the data but
+remain undisplayed, consistent with the current website layout. Main section headings
+remain template text. No styling or layout is changed by the build.
