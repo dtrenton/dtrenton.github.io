@@ -44,6 +44,13 @@ class CVBuildTests(unittest.TestCase):
             self.assertNotIn('current_cv.pdf', old_html)
             self.assertEqual(old_html.count('assets/current-cv.pdf?v='), 2)
             self.assertIn('Updated on ' + data['profile']['updated'], old_html)
+            viewer = (output / 'cv.html').read_text()
+            from scripts.generate_site_data import digest
+            pdf_url = 'assets/current-cv.pdf?v=' + digest((ROOT / 'assets/current-cv.pdf').read_bytes())
+            self.assertEqual(viewer.count(pdf_url), 2)
+            self.assertIn('Updated on ' + data['profile']['updated'], viewer)
+            self.assertEqual(viewer.count('data-goatcounter="https://dtrenton.goatcounter.com/count"'), 1)
+            self.assertEqual(old_html.count('data-goatcounter-click="cv-download"'), 2)
             self.assertEqual((output / 'styles.css').read_bytes(), (ROOT / 'styles.css').read_bytes())
             with patch('scripts.generate_site_data.build_data', side_effect=ValueError('bad PDF')):
                 with self.assertRaises(ValueError):

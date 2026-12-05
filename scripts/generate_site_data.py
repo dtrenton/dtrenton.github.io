@@ -230,6 +230,10 @@ def build(output):
     html = re.sub(r'assets/site-data\.js(?:\?v=[^"\s]+)?', 'assets/site-data.js?v=' + digest(js.encode()), html)
     html = re.sub(r'app\.js\?v=[^"\s]+', 'app.js?v=' + digest((ROOT / 'app.js').read_bytes()), html)
     html = re.sub(r'(data-profile-updated>)[^<]*', lambda m: m[1] + 'Updated on ' + data['profile']['updated'], html)
+    viewer = (ROOT / 'cv.html').read_text()
+    viewer, n = re.subn(r'assets/current[_-]cv\.pdf(?:\?v=[^"\s]+)?', 'assets/current-cv.pdf?v=' + digest(pdf_path.read_bytes()), viewer)
+    require(n == 2, 'Expected viewer PDF link and embedded PDF')
+    viewer = re.sub(r'(data-profile-updated>)[^<]*', lambda m: m[1] + 'Updated on ' + data['profile']['updated'], viewer)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'assets').mkdir(exist_ok=True)
     for rel in ['styles.css', 'app.js', 'assets/headshot.jpg', 'assets/current-cv.pdf']:
@@ -239,6 +243,7 @@ def build(output):
     (output / 'assets/site-data.generated.json').write_text(encoded)
     (output / 'assets/site-data.js').write_text(js)
     (output / 'index.html').write_text(html)
+    (output / 'cv.html').write_text(viewer)
     print(f"Built {output}: updated {data['profile']['updated']}; " + ', '.join(f"{item['value']} {item['label']}" for item in data['profile']['stats']))
 
 
