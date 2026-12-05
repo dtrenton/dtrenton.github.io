@@ -58,3 +58,17 @@ from LaTeX would remove this dependency on PDF layout.
 Research Interests and Professional Experience are extracted into the data but
 remain undisplayed, consistent with the current website layout. Main section headings
 remain template text. No styling or layout is changed by the build.
+
+## CV sharing and analytics
+
+Share `https://dtrenton.github.io/cv.html` to display the current PDF in a webpage
+tracked by GoatCounter. The build updates the embedded PDF URL and its fallback
+open/download link with the current PDF hash and date. The page includes a direct
+PDF link for browsers that do not display embedded PDFs.
+
+GoatCounter records the viewer page as `/cv.html`. Clicking a direct PDF link on
+that page or either main-site Download CV link records the `cv-download` event.
+This measures link clicks, not completed downloads or reading. Direct visits to
+`assets/current-cv.pdf`, PDF viewer toolbar actions, and later views of saved PDFs
+are not tracked. Tracking depends on GoatCounter's script loading in the visitor's
+browser; ad blockers may prevent it.
