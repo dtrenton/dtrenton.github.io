@@ -24,7 +24,7 @@ window.SITE_DATA = {
     ],
     "stats": [
       {
-        "value": "42",
+        "value": "43",
         "label": "publication entries"
       },
       {
@@ -135,6 +135,7 @@ window.SITE_DATA = {
       {
         "subheading": "Journal Articles (in Preparation)",
         "entries": [
+          "Dawson, T. W., Morningstar, L., Bockman, R., & Sharma, R. (in preparation). Examining changes in community college students’ attitudes toward computer science and artificial intelligence in introductory programming: A multi-site, three-semester study [data analysis phase].",
           "Dawson, T. W., Berhans, A., & Cronin, K. (in preparation). Examining the relationship between high school summer cyber camp participation in and first-year matriculation at Dakota State University [manuscript writing phase].",
           "Schneider, K., Schamber, B., Anderson, K., & Dawson, T. W. (in preparation). Examining teacher perceptions of summer professional development quality through five years of qualitative data. [manuscript writing phase].",
           "Schuh, M., Dawson, T. W., Nash, J., Young, R., & De Jong, D. (in preparation). From apprentices to classroom teacher: Examining recent graduates’ perceptions of preparedness and program effectiveness. [data analysis phase].",
@@ -143,6 +144,7 @@ window.SITE_DATA = {
           "Salguero, M., Dawson, T. W. (in preparation). Systematic literature review examining institutional supports in shaping English learners’ transition into first-year college. [data collection phase]"
         ],
         "labels": [
+          "[Pr7]",
           "[Pr6]",
           "[Pr5]",
           "[Pr4]",
