@@ -25,6 +25,7 @@ HEADINGS = [
     'Fellowships', 'Professional and Community Service', 'Technical Skills', 'Academic Affiliations',
 ]
 ALIASES = {'Refereed Presentations and Posters Sessions at Conferences': PUBLICATIONS[-1]}
+OPTIONAL_HEADINGS = {'Journal Manuscripts Under Revision'}
 GRANT_GROUPS = [
     'Co-Principal Investigator', 'Principal Investigator — Grant Development',
     'Independent Research — Principal Investigator', 'Postdoctoral Research Experience',
@@ -76,8 +77,9 @@ def split_sections(lines):
             header.append(line)
         else:
             current.append(line)
-    require(set(sections) == set(HEADINGS), f'Missing/changed headings: {set(HEADINGS) - set(sections)}')
-    require(all(sections.values()), 'Empty CV section')
+    missing = set(HEADINGS) - OPTIONAL_HEADINGS - set(sections)
+    require(not missing, f'Missing/changed headings: {missing}')
+    require(all(body for heading, body in sections.items() if heading not in OPTIONAL_HEADINGS), 'Empty CV section')
     return header, sections
 
 
@@ -161,7 +163,7 @@ def build_data(pdf_path):
         appointments.append(dict(status='Current Appointments' if 'Present' in row['date'] else 'Prior Appointment', titles=titles, details=[school, unit_and_school[0]], date=row['date']))
     sections['appointments'] = appointments
     sections['professionalExperience'] = [dict(title=joined(r['lines']), date=r['date']) for r in dated_rows(s['Professional Experience'])]
-    sections['publications'] = [dict(subheading=h, **publications(s[h], prefix)) for h, prefix in zip(PUBLICATIONS, ['J', 'R', 'Pr', 'C', 'P'])]
+    sections['publications'] = [dict(subheading=h, **publications(s[h], prefix)) for h, prefix in zip(PUBLICATIONS, ['J', 'R', 'Pr', 'C', 'P']) if s.get(h)]
     grants = []
     for heading, body in groups(s['Research and Grant Experience'], lambda l: l in GRANT_GROUPS):
         entries = []

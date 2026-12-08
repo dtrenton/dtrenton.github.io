@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "location": "",
     "summary": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
     "focus": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
-    "updated": "11/30/2026",
+    "updated": "12/08/2026",
     "contact": [
       {
         "label": "Affiliation",
@@ -120,23 +120,16 @@ window.SITE_DATA = {
       {
         "subheading": "Refereed Journal Articles",
         "entries": [
+          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (in press). A pilot study of community college students’ perceptions of computer science. Education Sciences.",
           "Dawson, T. W., Hoffman, A., Sahin, B., Fasching-Varner, K. J., & Hays, D. (in press). Program support and preservice teacher self-efficacy: A causal-comparative analysis of traditional and apprenticeship preparation pathways. Action in Teacher Education.",
           "Dawson, T. W., Butler, M., & Fasching-Varner, K. J. (2026). What counts as competent teaching? A systematic narrative synthesis of teacher competencies in K–12 education. Teaching and Teacher Education, 181, 105684. https://doi.org/10.1016/j.tate.2026.105684",
           "Dawson, T. W., Hack, M., & Fasching-Varner, K. J. (2026). Onboarding nontraditional learners: An evaluation of an asynchronous online orientation in a teacher apprenticeship program. The Journal of Continuing Higher Education, 1–17. https://doi.org/10.1080/07377363.2026.2724232"
         ],
         "labels": [
+          "[J4]",
           "[J3]",
           "[J2]",
           "[J1]"
-        ]
-      },
-      {
-        "subheading": "Journal Manuscripts Under Revision",
-        "entries": [
-          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (revise and resubmit). A pilot study of community college students’ perceptions of computer science. Education Sciences."
-        ],
-        "labels": [
-          "[R1]"
         ]
       },
       {
@@ -286,7 +279,7 @@ window.SITE_DATA = {
           {
             "title": "Nevada Forward Initiative",
             "institution": "University of Nevada, Las Vegas",
-            "date": "Jan 2025–Present",
+            "date": "Jan 2025–May 2026",
             "details": [
               "Principal Investigator: Kenny Varner",
               "U.S. Department of Education, Augustus F. Hawkins Centers of Excellence Program",

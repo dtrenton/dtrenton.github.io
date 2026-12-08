@@ -8,6 +8,18 @@ from scripts.generate_site_data import ROOT, build, build_data, dated_rows, publ
 
 
 class CVBuildTests(unittest.TestCase):
+    def test_revision_section_can_be_absent_or_empty(self):
+        from scripts.generate_site_data import HEADINGS
+        lines = ['Name']
+        for heading in HEADINGS:
+            if heading != 'Journal Manuscripts Under Revision':
+                lines.extend([heading, 'Example entry'])
+        _, sections = split_sections(lines)
+        self.assertNotIn('Journal Manuscripts Under Revision', sections)
+        lines.append('Journal Manuscripts Under Revision')
+        _, sections = split_sections(lines)
+        self.assertEqual(sections['Journal Manuscripts Under Revision'], [])
+
     def test_current_pdf_sections_and_publication_labels(self):
         data = build_data(ROOT / 'assets/current-cv.pdf')
         lines, updated, _ = read_pdf(ROOT / 'assets/current-cv.pdf')
