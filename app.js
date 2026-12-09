@@ -124,15 +124,17 @@
       const doi = entry.match(/https:\/\/doi\.org\/(\S+)/i)?.[1]?.replace(/[.,;]+$/, "").toLowerCase();
       const fullText = doi && data.fullText?.[doi];
       if (fullText) {
-        const links = el("p", "raw-entry");
-        const link = el("a", "", fullText.label);
+        const link = el("a", "publication-download");
+        const label = "Download full text (PDF)";
+        link.title = label;
+        link.setAttribute("aria-label", label);
+        link.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M5 16v5h14v-5"/></svg>';
         link.href = fullText.url;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
         link.dataset.goatcounterClick = `paper-${doi}`;
         link.dataset.goatcounterTitle = `Full text: ${doi}`;
-        links.appendChild(link);
-        article.appendChild(links);
+        citation.append(" ", link);
       }
       list.appendChild(article);
     });
