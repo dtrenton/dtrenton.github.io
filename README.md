@@ -91,6 +91,5 @@ present; the build does not download papers or require publisher logins.
 Conference retrieval notes (December 9, 2026):
 - 10.1145/3857223.3862997 and 10.1145/3857223.3863014 currently return DOI 404 responses.
 - Three older ACM publisher PDF links were added; automated downloading returned HTTP 403.
-- A RESPECT 2020 conference-hosted PDF was found, but its server failed certificate
-  validation, so no new link or file was added for it.
+- The RESPECT 2020 LSU teacher leadership paper is included as a user-supplied local PDF.
 - The AERA entries have no DOI in the CV; author-provided copies are still needed.

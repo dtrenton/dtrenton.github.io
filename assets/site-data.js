@@ -537,6 +537,10 @@ window.SITE_DATA = {
     "10.1145/3446871.3469777": {
       "url": "https://dl.acm.org/doi/pdf/10.1145/3446871.3469777",
       "label": "Publisher PDF"
+    },
+    "10.1109/respect49803.2020.9272455": {
+      "url": "assets/papers/lsu-stem-teacher-leadership-2020.pdf?v=8d9d00bcc534",
+      "label": "Full text (PDF)"
     }
   }
 };
