@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "location": "",
     "summary": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
     "focus": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
-    "updated": "12/08/2026",
+    "updated": "12/09/2026",
     "contact": [
       {
         "label": "Affiliation",
