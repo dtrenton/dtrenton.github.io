@@ -72,3 +72,25 @@ This measures link clicks, not completed downloads or reading. Direct visits to
 `assets/current-cv.pdf`, PDF viewer toolbar actions, and later views of saved PDFs
 are not tracked. Tracking depends on GoatCounter's script loading in the visitor's
 browser; ad blockers may prevent it.
+
+## Full-text papers
+
+`assets/publication-files.json` maps DOI identifiers to full-text links. These are
+merged into generated data on every build, so CV changes and citation renumbering
+do not remove the links. Local PDFs belong in `assets/papers/`; the build checks
+them, adds content hashes to their URLs, and copies them into the Pages artifact.
+External links are labeled "Publisher PDF" and may be subject to publisher access
+requirements. Clicks are recorded as `paper-<DOI>` events in GoatCounter.
+
+The TATE and JCHE papers are included as local PDFs with enabled full-text links.
+To replace either paper, overwrite its file in `assets/papers/`; the next build
+updates the URL hash automatically. Add more DOI/file pairs to the manifest as
+other manuscripts become available. Enable entries only when a valid PDF is
+present; the build does not download papers or require publisher logins.
+
+Conference retrieval notes (December 9, 2026):
+- 10.1145/3857223.3862997 and 10.1145/3857223.3863014 currently return DOI 404 responses.
+- Three older ACM publisher PDF links were added; automated downloading returned HTTP 403.
+- A RESPECT 2020 conference-hosted PDF was found, but its server failed certificate
+  validation, so no new link or file was added for it.
+- The AERA entries have no DOI in the CV; author-provided copies are still needed.

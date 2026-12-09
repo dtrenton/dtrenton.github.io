@@ -8,6 +8,27 @@ from scripts.generate_site_data import ROOT, build, build_data, dated_rows, publ
 
 
 class CVBuildTests(unittest.TestCase):
+    def test_publication_files_validate_and_version_local_pdfs(self):
+        from scripts.generate_site_data import publication_files, digest
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            papers = root / 'assets/papers'
+            papers.mkdir(parents=True)
+            content = (ROOT / 'assets/current-cv.pdf').read_bytes()
+            (papers / 'sample.pdf').write_bytes(content)
+            manifest_path = root / 'assets/publication-files.json'
+            manifest = {'10.1234/example': {'url': 'assets/papers/sample.pdf', 'label': 'Full text (PDF)'}}
+            manifest_path.write_text(json.dumps(manifest))
+            links, files = publication_files(root)
+            self.assertEqual(files, ['assets/papers/sample.pdf'])
+            self.assertTrue(links['10.1234/example']['url'].endswith(digest(content)))
+            (papers / 'sample.pdf').write_text('not a PDF')
+            with self.assertRaisesRegex(ValueError, 'Invalid PDF'):
+                publication_files(root)
+            manifest['10.1234/example']['enabled'] = False
+            manifest_path.write_text(json.dumps(manifest))
+            self.assertEqual(publication_files(root), ({}, []))
+
     def test_revision_section_can_be_absent_or_empty(self):
         from scripts.generate_site_data import HEADINGS
         lines = ['Name']

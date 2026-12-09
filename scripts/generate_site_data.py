@@ -220,9 +220,34 @@ def digest(content):
     return hashlib.sha256(content).hexdigest()[:12]
 
 
+def publication_files(root=ROOT):
+    """Keep curated full-text files independent of changing CV labels/order."""
+    manifest = json.loads((root / 'assets/publication-files.json').read_text())
+    links, files = {}, []
+    for doi, entry in manifest.items():
+        if not entry.get('enabled', True):
+            continue
+        require(re.fullmatch(r'10\.\d{4,9}/\S+', doi), f'Invalid paper DOI: {doi}')
+        url = entry['url']
+        require(entry['label'] in ('Full text (PDF)', 'Publisher PDF'), 'Invalid full-text label')
+        if not url.startswith('https://'):
+            path = (root / url).resolve()
+            require(url.startswith('assets/papers/') and path.is_relative_to((root / 'assets/papers').resolve()), 'Paper must be inside assets/papers')
+            require(path.is_file(), f'Missing paper: {url}')
+            content = path.read_bytes()
+            require(content.startswith(b'%PDF-'), f'Invalid PDF: {url}')
+            with pdfplumber.open(path) as pdf:
+                require(bool(pdf.pages), f'Empty PDF: {url}')
+            files.append(url)
+            url += '?v=' + digest(content)
+        links[doi.lower()] = {'url': url, 'label': entry['label']}
+    return links, files
+
+
 def build(output):
     pdf_path = ROOT / 'assets/current-cv.pdf'
     data = build_data(pdf_path)
+    data['fullText'], paper_files = publication_files()
     # No previous website data is used as a fallback: all CV data comes from PDF.
     encoded = json.dumps(data, ensure_ascii=False, indent=2) + '\n'
     js = 'window.SITE_DATA = ' + encoded.rstrip() + ';\n'
@@ -238,8 +263,9 @@ def build(output):
     viewer = re.sub(r'(data-profile-updated>)[^<]*', lambda m: m[1] + 'Updated on ' + data['profile']['updated'], viewer)
     output.mkdir(parents=True, exist_ok=True)
     (output / 'assets').mkdir(exist_ok=True)
-    for rel in ['styles.css', 'app.js', 'assets/headshot.jpg', 'assets/current-cv.pdf']:
+    for rel in ['styles.css', 'app.js', 'assets/headshot.jpg', 'assets/current-cv.pdf', *paper_files]:
         target = output / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
         if target.resolve() != (ROOT / rel).resolve():
             shutil.copy2(ROOT / rel, target)
     (output / 'assets/site-data.generated.json').write_text(encoded)

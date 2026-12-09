@@ -516,5 +516,27 @@ window.SITE_DATA = {
       "International Computing Research Association",
       "Computer Science for ALL"
     ]
+  },
+  "fullText": {
+    "10.1016/j.tate.2026.105684": {
+      "url": "assets/papers/teacher-competencies-2026.pdf?v=812fcc0779bb",
+      "label": "Full text (PDF)"
+    },
+    "10.1080/07377363.2026.2724232": {
+      "url": "assets/papers/onboarding-nontraditional-learners-2026.pdf?v=a9420aa05161",
+      "label": "Full text (PDF)"
+    },
+    "10.1145/3770761.3777171": {
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3770761.3777171",
+      "label": "Publisher PDF"
+    },
+    "10.1145/3641555.3705131": {
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3641555.3705131",
+      "label": "Publisher PDF"
+    },
+    "10.1145/3446871.3469777": {
+      "url": "https://dl.acm.org/doi/pdf/10.1145/3446871.3469777",
+      "label": "Publisher PDF"
+    }
   }
 };

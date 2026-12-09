@@ -121,6 +121,19 @@
       const citation = el("p", "raw-entry");
       citation.innerHTML = formatPublication(entry, group.subheading);
       article.appendChild(citation);
+      const doi = entry.match(/https:\/\/doi\.org\/(\S+)/i)?.[1]?.replace(/[.,;]+$/, "").toLowerCase();
+      const fullText = doi && data.fullText?.[doi];
+      if (fullText) {
+        const links = el("p", "raw-entry");
+        const link = el("a", "", fullText.label);
+        link.href = fullText.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.dataset.goatcounterClick = `paper-${doi}`;
+        link.dataset.goatcounterTitle = `Full text: ${doi}`;
+        links.appendChild(link);
+        article.appendChild(links);
+      }
       list.appendChild(article);
     });
     section.appendChild(list);
