@@ -40,10 +40,20 @@
     const journalStart = titleEnd + 2;
     return `${citation.slice(0, journalStart)}<em>${journalName}</em>${citation.slice(journalStart + journalName.length)}`;
   };
+  // Remove each DOI when its proceedings become available.
+  const pendingDois = new Set([
+    "10.1145/3857223.3862997",
+    "10.1145/3857223.3863014",
+  ]);
   const formatPublication = (text, groupName = "") => {
     const escaped = italicizeJournalName(escapeHtml(text), groupName);
     const authored = authorPattern ? escaped.replace(authorPattern, (name) => `<strong>${name}</strong>`) : escaped;
-    return authored.replace(/https:\/\/doi\.org\/[^\s<]+/g, (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>`);
+    return authored.replace(/https:\/\/doi\.org\/[^\s<]+/g, (url, offset) => {
+      const doi = url.replace("https://doi.org/", "").replace(/[.,;]+$/, "").toLowerCase();
+      const alreadyNoted = /^\s*\(DOI not yet active\)/i.test(authored.slice(offset + url.length));
+      const note = pendingDois.has(doi) && !alreadyNoted ? " (DOI not yet active)" : "";
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer">${url}</a>${note}`;
+    });
   };
   const splitCompact = (entry) => {
     if (typeof entry !== "string") return entry || {};
