@@ -55,9 +55,18 @@ error and generated content when changing the template. These validations cannot
 guarantee perfect interpretation of arbitrary PDFs. A future structured-data export
 from LaTeX would remove this dependency on PDF layout.
 
-Research Interests and Professional Experience are extracted into the data but
-remain undisplayed, consistent with the current website layout. Main section headings
-remain template text. No styling or layout is changed by the build.
+The website renders `documentSections`, extracted in PDF reading order by
+`scripts/pdf_document.py`. All PDF sections are displayed with their original
+headings, publication labels, date columns, and bold/italic text. Teaching retains
+institution subheadings; graduate supervision remains separate from service.
+The responsive web body follows the PDF hierarchy without fixed page breaks.
+Download icons and pending DOI notes remain web enhancements.
+
+This format reader expects the current LaTeX date-column geometry (body text starts
+at or beyond 126 PDF points). If you change the LaTeX columns or font layout,
+review the extraction and update the reader as necessary. Tests compare section
+and reference order and check that every section retains all source characters.
+Stylesheet, script, data, and PDF URLs receive content-based cache versions.
 
 ## CV sharing and analytics
 

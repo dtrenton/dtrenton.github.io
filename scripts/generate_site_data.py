@@ -12,6 +12,11 @@ from pathlib import Path
 
 import pdfplumber
 
+try:
+    from .pdf_document import document_sections
+except ImportError:
+    from pdf_document import document_sections
+
 ROOT = Path(__file__).resolve().parents[1]
 PUBLICATIONS = [
     'Refereed Journal Articles', 'Journal Manuscripts Under Revision',
@@ -163,7 +168,7 @@ def build_data(pdf_path):
         appointments.append(dict(status='Current Appointments' if 'Present' in row['date'] else 'Prior Appointment', titles=titles, details=[school, unit_and_school[0]], date=row['date']))
     sections['appointments'] = appointments
     sections['professionalExperience'] = [dict(title=joined(r['lines']), date=r['date']) for r in dated_rows(s['Professional Experience'])]
-    sections['publications'] = [dict(subheading=h, **publications(s[h], prefix)) for h, prefix in zip(PUBLICATIONS, ['J', 'R', 'Pr', 'C', 'P']) if s.get(h)]
+    sections['publications'] = [dict(subheading=h, **publications(s[h], prefix)) for h in s if h in PUBLICATIONS and s[h] for prefix in [dict(zip(PUBLICATIONS, ['J', 'R', 'Pr', 'C', 'P']))[h]]]
     grants = []
     for heading, body in groups(s['Research and Grant Experience'], lambda l: l in GRANT_GROUPS):
         entries = []
@@ -184,23 +189,13 @@ def build_data(pdf_path):
             entries.append(dict(title=joined(content[:start]), institution=joined(content[start:end]), date=row['date'], details=details))
         grants.append(dict(subheading=heading, entries=entries))
     sections['grants'] = grants
-    teaching = {'Instructor of Record': [], 'Teaching Assistant': [], 'Professional Development': []}
-    for heading, body in groups(s['Courses Taught and Other Teaching Experience'], lambda l: l.startswith('At ') or l == 'Professional Development Workshops'):
-        for row in dated_rows(body):
-            if heading == 'Professional Development Workshops':
-                title, institution = joined(row['lines']).split(', ', 1)
-                teaching['Professional Development'].append(' | '.join([title, institution, row['date']]))
-            elif row['lines'][0] == 'Teaching Assistant':
-                for course in row['lines'][1:]:
-                    require(re.match(r'^[A-Z]+ \d+:', course), 'Unrecognized/wrapped TA course; update parser')
-                    teaching['Teaching Assistant'].append(' | '.join([course, heading[3:], row['date']]))
-            else:
-                institution = joined(row['lines'][1:]) if heading == 'At Louisiana Community Colleges' else heading[3:]
-                title = row['lines'][0] if heading == 'At Louisiana Community Colleges' else joined(row['lines'])
-                teaching['Instructor of Record'].append(' | '.join([title, institution, row['date']]))
-    sections['teaching'] = [dict(subheading=h, entries=e) for h, e in teaching.items() if e]
-    service = [('Supervision of Graduate Assistants', s['Supervision of Graduate Assistants'])]
-    service += groups(s['Professional and Community Service'], lambda l: l.startswith('Service to '))
+    sections['researchInterests'] = joined(s['Research Interests'])
+    sections['teaching'] = [dict(subheading=heading, entries=[
+        dict(date=row['date'], lines=row['lines']) for row in dated_rows(body)
+    ]) for heading, body in groups(s['Courses Taught and Other Teaching Experience'],
+                                  lambda line: line.startswith('At ') or line == 'Professional Development Workshops')]
+    sections['supervision'] = dated_rows(s['Supervision of Graduate Assistants'])
+    service = groups(s['Professional and Community Service'], lambda line: line.startswith('Service to '))
     sections['service'] = [dict(subheading=h, entries=[dict(text=joined(r['lines']), date=r['date']) for r in dated_rows(body)]) for h, body in service]
     sections['honors'] = [dict(title=joined(r['lines']), date=r['date']) for r in dated_rows(s['Fellowships'])]
     skills = []
@@ -213,7 +208,7 @@ def build_data(pdf_path):
     sections['skills'] = skills
     sections['affiliations'] = s['Academic Affiliations']
     require(all(sections.values()), 'Missing extracted section')
-    return {'profile': dict(name=header[0], title=header[1], affiliation=affiliation, location='', summary=joined(s['Research Interests']), focus=joined(s['Research Interests']), updated=updated, contact=[dict(label='Affiliation', value=affiliation), dict(label='Email', value=' | '.join(emails)), dict(label='ORCID', value='', url=orcid)], stats=[dict(value=str(sum(len(g['entries']) for g in sections[k])), label=label) for k, label in [('publications','publication entries'),('grants','grant entries'),('teaching','teaching entries'),('service','service entries')]]), 'sections': sections}
+    return {'profile': dict(name=header[0], title=header[1], affiliation=affiliation, location='', summary=joined(s['Research Interests']), focus=joined(s['Research Interests']), updated=updated, contact=[dict(label='Affiliation', value=affiliation), dict(label='Email', value=' | '.join(emails)), dict(label='ORCID', value='', url=orcid)], stats=[dict(value=str(sum(len(g['entries']) for g in sections[k])), label=label) for k, label in [('publications','publication entries'),('grants','grant entries'),('teaching','teaching entries'),('service','service entries')]]), 'sections': sections, 'documentSections': document_sections(pdf_path, HEADINGS, ALIASES), 'profileLines': header[1:4]}
 
 
 def digest(content):
@@ -257,6 +252,7 @@ def build(output):
     html = re.sub(r'assets/site-data\.js(?:\?v=[^"\s]+)?', 'assets/site-data.js?v=' + digest(js.encode()), html)
     html = re.sub(r'app\.js\?v=[^"\s]+', 'app.js?v=' + digest((ROOT / 'app.js').read_bytes()), html)
     html = re.sub(r'(data-profile-updated>)[^<]*', lambda m: m[1] + 'Updated on ' + data['profile']['updated'], html)
+    html = re.sub(r'styles\.css(?:\?v=[^"\s]+)?', 'styles.css?v=' + digest((ROOT / 'styles.css').read_bytes()), html)
     viewer = (ROOT / 'cv.html').read_text()
     viewer, n = re.subn(r'assets/current[_-]cv\.pdf(?:\?v=[^"\s]+)?', 'assets/current-cv.pdf?v=' + digest(pdf_path.read_bytes()), viewer)
     require(n == 2, 'Expected viewer PDF link and embedded PDF')

@@ -11,3 +11,12 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
 
 .publication-download{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;vertical-align:middle;border-radius:3px;text-decoration:none}.publication-download:hover{background:#e8eaeb}.publication-download:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* CV body follows the PDF hierarchy and date/label columns. */
+.pdf-section{font-family:var(--serif);font-size:.94rem;line-height:1.4;margin-block:22px;scroll-margin-top:65px;color:#172027}
+.pdf-section h2{font:700 1.12rem/1.3 var(--serif);border-bottom:1px solid currentColor;padding-bottom:3px;margin:0 0 9px}
+.pdf-subheading{font:700 1rem/1.35 var(--serif);margin:12px 0 5px 8px}
+.pdf-dated{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin:7px 8px}
+.pdf-publication{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px;margin:8px 0}
+.pdf-paragraph{margin:3px 8px}.pdf-body{min-width:0;overflow-wrap:anywhere}.pdf-body a{color:var(--navy)}
+@media(max-width:600px){.pdf-dated{grid-template-columns:84px minmax(0,1fr);gap:10px;margin-inline:0}.pdf-section{font-size:.9rem}.pdf-publication{grid-template-columns:38px minmax(0,1fr)}}

@@ -48,10 +48,32 @@ class CVBuildTests(unittest.TestCase):
         import re
         source_labels = [re.match(r'^\[[A-Za-z]+\d+\]', line)[0] for line in lines if re.match(r'^\[[A-Za-z]+\d+\]', line)]
         output_labels = [label for g in data['sections']['publications'] for label in g['labels']]
-        # The website keeps its section order even when the PDF reorders sections.
-        self.assertCountEqual(source_labels, output_labels)
+        self.assertEqual(source_labels, output_labels)
+        _, source_sections = split_sections(lines)
+        self.assertEqual([g["key"] for g in data["documentSections"]], list(source_sections))
+        rendered_labels = [b["label"] for g in data["documentSections"] for b in g["blocks"] if b["type"] == "publication"]
+        self.assertEqual(source_labels, rendered_labels)
         self.assertTrue(data['sections']['honors'][0]['date'])
         self.assertTrue(data['profile']['contact'][2]['url'].startswith('https://orcid.org/'))
+
+    def test_document_retains_all_sections_text_and_typography(self):
+        import html
+        import re
+        from collections import Counter
+        data = build_data(ROOT / 'assets/current-cv.pdf')
+        _, source = split_sections(read_pdf(ROOT / 'assets/current-cv.pdf')[0])
+        def characters(text):
+            return Counter(re.sub(r'\s+', '', html.unescape(re.sub('<[^>]+>', '', text))))
+        for section in data['documentSections']:
+            rendered = ''.join(block.get('date', '') + block.get('label', '') + block['html']
+                               for block in section['blocks'])
+            self.assertEqual(characters(''.join(source[section['key']])), characters(rendered), section['key'])
+        journal = next(s for s in data['documentSections'] if s['key'] == 'Refereed Journal Articles')
+        self.assertIn('<strong>Dawson, T. W.</strong>', journal['blocks'][0]['html'])
+        self.assertIn('<em>Education Sciences</em>', journal['blocks'][0]['html'])
+        teaching = next(s for s in data['documentSections'] if s['key'] == 'Courses Taught and Other Teaching Experience')
+        self.assertEqual(sum(b['type'] == 'subheading' for b in teaching['blocks']), 6)
+        self.assertEqual(len(data['sections']['supervision']), 4)
 
     def test_missing_heading_fails(self):
         with self.assertRaisesRegex(ValueError, 'Missing/changed headings'):

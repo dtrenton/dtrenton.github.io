@@ -25,5 +25,10 @@
     "url": "assets/papers/lsu-stem-teacher-leadership-2020.pdf",
     "label": "Full text (PDF)",
     "enabled": true
+  },
+  "10.3390/educsci16122123": {
+    "url": "assets/papers/community-college-perceptions-2026.pdf",
+    "label": "Full text (PDF)",
+    "enabled": true
   }
 }
