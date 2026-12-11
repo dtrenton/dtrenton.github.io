@@ -14,7 +14,8 @@
 
 /* CV body follows the PDF hierarchy and date/label columns. */
 .pdf-section{font-family:var(--serif);font-size:.94rem;line-height:1.4;margin-block:16px;scroll-margin-top:65px;color:#172027}
-.pdf-section h2{font:700 1.12rem/1.3 var(--serif);width:fit-content;max-width:100%;border-bottom:1px solid var(--line);padding-bottom:3px;margin:0 0 7px}
+.pdf-section h2{position:relative;font:700 1.12rem/1.3 var(--serif);color:var(--navy);width:fit-content;max-width:100%;border-bottom:1px solid #e8eaeb;padding:0 0 3px 12px;margin:0 0 7px}
+.pdf-section h2::before{content:"";position:absolute;left:0;top:.2em;width:3px;height:.85em;border-radius:2px;background:var(--accent)}
 .pdf-subheading{font:700 1rem/1.35 var(--serif);margin:12px 0 5px 8px}
 .pdf-dated{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;margin:7px 8px}
 .pdf-publication{display:grid;grid-template-columns:42px minmax(0,1fr);gap:4px;margin:8px 0}
