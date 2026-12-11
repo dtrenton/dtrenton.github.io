@@ -82,12 +82,12 @@
     const section = el("section", "pdf-section");
     section.id = sectionIds[source.key] || source.key.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
     section.appendChild(el("h2", "", source.heading));
+    const content = el("div", "section-content");
     source.blocks.forEach((block) => {
       const item = el(block.type === "subheading" ? "h3" : "div", `pdf-${block.type}`);
-      if (block.type === "dated" || block.type === "publication") {
+      if (block.type === "dated") {
         const prefix = el("div", "pdf-prefix");
-        if (block.type === "dated") prefix.innerHTML = block.date;
-        else prefix.textContent = block.label;
+        prefix.innerHTML = block.date;
         item.appendChild(prefix);
       }
       const body = el("div", "pdf-body");
@@ -107,8 +107,9 @@
         body.append(" ", link);
       }
       item.appendChild(body);
-      section.appendChild(item);
+      content.appendChild(item);
     });
+    section.appendChild(content);
     cv?.appendChild(section);
   });
 
