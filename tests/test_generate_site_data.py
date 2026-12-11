@@ -48,7 +48,8 @@ class CVBuildTests(unittest.TestCase):
         import re
         source_labels = [re.match(r'^\[[A-Za-z]+\d+\]', line)[0] for line in lines if re.match(r'^\[[A-Za-z]+\d+\]', line)]
         output_labels = [label for g in data['sections']['publications'] for label in g['labels']]
-        self.assertEqual(source_labels, output_labels)
+        # The website keeps its section order even when the PDF reorders sections.
+        self.assertCountEqual(source_labels, output_labels)
         self.assertTrue(data['sections']['honors'][0]['date'])
         self.assertTrue(data['profile']['contact'][2]['url'].startswith('https://orcid.org/'))
 

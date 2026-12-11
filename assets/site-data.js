@@ -6,7 +6,7 @@ window.SITE_DATA = {
     "location": "",
     "summary": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
     "focus": "My interdisciplinary research explores educational pathways into the teaching profession and computing across formal and informal learning environments that broaden participation in STEM. I design and investigate educational programs and learning experiences that address barriers to participation and support preparation for further education and careers. This work includes research on apprenticeship pathways to teaching careers and computing and cybersecurity pathways, including learners’ and educators’ perceptions of AI use.",
-    "updated": "12/09/2026",
+    "updated": "12/11/2026",
     "contact": [
       {
         "label": "Affiliation",
@@ -120,10 +120,10 @@ window.SITE_DATA = {
       {
         "subheading": "Refereed Journal Articles",
         "entries": [
-          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (in press). A pilot study of community college students’ perceptions of computer science. Education Sciences.",
-          "Dawson, T. W., Hoffman, A., Sahin, B., Fasching-Varner, K. J., & Hays, D. (in press). Program support and preservice teacher self-efficacy: A causal-comparative analysis of traditional and apprenticeship preparation pathways. Action in Teacher Education.",
+          "Dawson, T. W., Joswick, C., Tobin, K., & Karadimou, O. (2026). A pilot study of community college students’ perceptions of computer science. Education Sciences, 16 (12), Article 2123. https://doi.org/10.3390/educsci16122123",
           "Dawson, T. W., Butler, M., & Fasching-Varner, K. J. (2026). What counts as competent teaching? A systematic narrative synthesis of teacher competencies in K–12 education. Teaching and Teacher Education, 181, 105684. https://doi.org/10.1016/j.tate.2026.105684",
-          "Dawson, T. W., Hack, M., & Fasching-Varner, K. J. (2026). Onboarding nontraditional learners: An evaluation of an asynchronous online orientation in a teacher apprenticeship program. The Journal of Continuing Higher Education, 1–17. https://doi.org/10.1080/07377363.2026.2724232"
+          "Dawson, T. W., Hack, M., & Fasching-Varner, K. J. (2026). Onboarding nontraditional learners: An evaluation of an asynchronous online orientation in a teacher apprenticeship program. The Journal of Continuing Higher Education, 1–17. https://doi.org/10.1080/07377363.2026.2724232",
+          "Dawson, T. W., Hoffman, A., Sahin, B., Fasching-Varner, K. J., & Hays, D. (in press). Program support and preservice teacher self-efficacy: A causal-comparative analysis of traditional and apprenticeship preparation pathways. Action in Teacher Education."
         ],
         "labels": [
           "[J4]",
@@ -161,7 +161,7 @@ window.SITE_DATA = {
           "Dawson, T. W. (2026). Exploring self-doubt in community college computer science: Evidence from exploratory factor analysis. In Proceedings of the 57th Technical Symposium on Computer Science Education (SIGCSE), pp. 1283–1284. St. Louis, MO. https://doi.org/10.1145/3770761.3777171",
           "Dawson, T. W., Sahin, B., Hack, M., & Fasching-Varner, K. J. (2026). Investigating pre-service teachers’ perceived program support and its relationship to teaching self-efficacy across traditional and apprenticeship pathways. In Proceedings of the Annual Meeting of the American Educational Research Association (AERA), Los Angeles, CA.",
           "Dawson, T. W. (2026). Adapting computing attitudes surveys for community college students: Emerging constructs from factor analysis. In Proceedings of the Annual Meeting of the American Educational Research Association (AERA), Los Angeles, CA.",
-          "Joshi, D., Joswick, C., Jocius, R., Albert, J., Blanton, M., Petrulin, B., & Dawson, T. W. (2025). Assessing elementary teachers’ knowledge of integrated computational thinking. In Proceedings of the 56th Annual Technical Symposium on Computer Science Education (SIGCSE TS 2025), pp. 1501–1502. Pittsburgh, PA. https://doi.org/10.1145/3641555.3705131",
+          "Joshi, D., Joswick, C., Jocius, R., Albert, J., Blanton, M., Petrulin, B., & Dawson, T. W. (2025). Assess- ing elementary teachers’ knowledge of integrated computational thinking. In Proceedings of the 56th Annual Technical Symposium on Computer Science Education (SIGCSE TS 2025), pp. 1501–1502. Pittsburgh, PA. https://doi.org/10.1145/3641555.3705131",
           "Dawson, T. W., Calabrese, J. E., & Joswick, C. (2025). The learning styles zombie concept: A systematic review of NCTM publications. In Proceedings of the Annual Meeting of the American Educational Research Association (AERA), Denver, CO.",
           "Dawson, T. W. (2021). The block-based, text-based, and CS1 prepared. In Proceedings of the 17th Annual Conference on International Computing Education Research (ICER), pp. 413–414. Virtual. https://doi.org/10.1145/3446871.3469777",
           "Alegre, F., Moreno, J., Dawson, T. W., Tanjong, E. E., & Kirshner, D. H. (2020). Computational thinking for STEM teacher leadership training at Louisiana State University. In Proceedings of the Annual Research on Equity and Sustained Participation in Engineering, Computing, and Technology (RESPECT), pp. 1–2. Portland, OR. https://doi.org/10.1109/RESPECT49803.2020.9272455"
